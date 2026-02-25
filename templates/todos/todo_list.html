@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoist</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #e44332;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .add-form input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-form input[type="text"]:focus {
+            border-color: #e44332;
+        }
+
+        .add-form button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background: #e44332;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-form button:hover { background: #c7382a; }
+
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: box-shadow 0.2s;
+        }
+
+        .todo-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-title {
+            flex: 1;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .btn-toggle, .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn-toggle {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        .btn-toggle:hover { background: #c8e6c9; }
+
+        .btn-delete {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        .btn-delete:hover { background: #f8bbd0; }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #999;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 0;
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Todoist</h1>
+
+        <form class="add-form" method="post" action="{% url 'todo_list' %}">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="What needs to be done?" autofocus required>
+            <button type="submit">Add</button>
+        </form>
+
+        {% if todos %}
+        <ul class="todo-list">
+            {% for todo in todos %}
+            <li class="todo-item {% if todo.completed %}completed{% endif %}">
+                <a href="{% url 'toggle_todo' todo.pk %}" class="btn-toggle" title="Toggle">
+                    {% if todo.completed %}&#10003;{% else %}&#9675;{% endif %}
+                </a>
+                <span class="todo-title">{{ todo.title }}</span>
+                <a href="{% url 'delete_todo' todo.pk %}" class="btn-delete" title="Delete">&times;</a>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="footer">{{ active_count }} task{{ active_count|pluralize }} remaining</p>
+        {% else %}
+        <p class="empty">No tasks yet. Add one above!</p>
+        {% endif %}
+    </div>
+</body>
+</html>
