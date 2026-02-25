@@ -1,0 +1,26 @@
+databases:
+  - name: todoist-db
+    plan: free
+    databaseName: todoist
+    ipAllowList: []
+
+services:
+  - type: web
+    plan: free
+    name: todoist
+    runtime: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn todoist.wsgi --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: todoist-db
+          property: connectionURI
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.12.3"
